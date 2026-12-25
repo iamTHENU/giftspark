@@ -1,4 +1,0 @@
-User-agent: *
-Allow: /
-
-Sitemap: https://giftspark-beta.vercel.app/sitemap.xml
