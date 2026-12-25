@@ -24,7 +24,7 @@ tailwind.config={theme:{extend:{
  .quiet{@apply mt-2 rounded-xl py-2 text-sm font-medium text-muted underline-offset-4 hover:text-ink hover:underline}
  .card{@apply flex flex-col overflow-hidden rounded-2xl border border-sand bg-white transition duration-300 hover:-translate-y-1 hover:shadow-xl}
  .ph{@apply relative aspect-[4/3] overflow-hidden bg-gradient-to-br from-sand to-[#d9c3ae]}
- .ph img{@apply absolute inset-0 h-full w-full object-cover transition duration-500 group-hover:scale-105}
+ .ph img{@apply absolute inset-0 h-full w-full bg-white object-contain p-3}
  .ph>i{@apply absolute inset-0 grid place-items-center font-serif text-5xl not-italic text-white}
  .badge{@apply absolute left-3 top-3 rounded-full bg-white/95 px-3 py-1 text-xs font-bold}
  .heart{@apply absolute right-3 top-3 grid h-11 w-11 place-items-center rounded-full bg-white/95 text-xl}
@@ -56,7 +56,13 @@ tailwind.config={theme:{extend:{
  .tag{display:inline-block;border-radius:99px;padding:.1rem .6rem;font-size:.75rem;font-weight:700;background:var(--t);color:var(--a)}
  .card{border:2px solid transparent;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(160deg,var(--b),var(--t) 35%,var(--t) 70%,var(--b)) border-box}
  #pick .card{border-width:4px;background:linear-gradient(#fff,#fff) padding-box,linear-gradient(135deg,#F59E0B,#E05A36,#F43F5E,#4F46E5) border-box;box-shadow:0 24px 60px -20px rgb(224 90 54/.5)}
- .ph{background:linear-gradient(135deg,var(--b,#E05A36),#F59E0B)}
+ .ph{background:#fff;aspect-ratio:1/1;border-bottom:1px solid #F3E6D8}
+ .ph>i{background:linear-gradient(135deg,var(--b,#E05A36),#F59E0B)}
+ #pick .ph{aspect-ratio:4/3}
+ #modal .ph{aspect-ratio:1/1;max-height:70dvh;border-bottom:0}
+ .heart{box-shadow:0 2px 8px rgb(26 25 24/.18)}
+ [data-thumb]{background:#fff;transition:border-color .2s}
+ [data-thumb]:hover,[data-thumb][aria-pressed=true]{border-color:var(--b,#E05A36)}
  .badge{background:#1A1918;color:#fff}
  .badge[data-b="Best Seller"]{background:#F59E0B;color:#1A1918}
  .badge[data-b="Unique Find"]{background:#4F46E5}
@@ -344,7 +350,7 @@ function quickView(id) {
   modal.setAttribute('aria-label', p.name);
   const sec = (h, body) => body ? `<h3 class="mt-4">${h}</h3>${body}` : '';
   modal.innerHTML = `<button class="x" data-close aria-label="Close">×</button><div class="grid md:grid-cols-2">
-   <div><div class="ph md:aspect-auto">${img(p)}${heart(p).replace('class="heart', 'class="heart left-3 right-auto')}</div>${p.images.length > 1 ? `<div class="flex gap-2 overflow-x-auto p-3">${p.images.map((u, i) => `<button data-thumb="${i}" data-pid="${p.id}" aria-label="Show image ${i + 1}" class="shrink-0 overflow-hidden rounded-lg border-2 border-sand"><img src="${esc(u)}" alt="" class="h-14 w-14 object-cover" onerror="this.parentNode.remove()"></button>`).join('')}</div>` : ''}</div>
+   <div><div class="ph md:aspect-auto">${img(p)}${heart(p).replace('class="heart', 'class="heart left-3 right-auto')}</div>${p.images.length > 1 ? `<div class="flex flex-wrap gap-2 p-3">${p.images.map((u, i) => `<button data-thumb="${i}" data-pid="${p.id}" aria-label="Show image ${i + 1}" aria-pressed="${i === 0}" class="h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 border-sand"><img src="${esc(u)}" alt="" class="h-full w-full object-contain p-1" onerror="this.parentNode.remove()"></button>`).join('')}</div>` : ''}</div>
    <div class="p-6 pt-16"><h2 class="text-3xl">${p.title}</h2>${social(p)}${p.hook ? `<p class="text-muted">${p.hook}</p>` : ''}
    ${sec('Editor’s note', p.note && `<p class="text-sm text-muted">${p.note}</p>`)}${sec('Pros', p.pros.length && `<ul class="list-inside list-disc text-sm">${p.pros.map(x => `<li>${x}</li>`).join('')}</ul>`)}${sec('Best for', p.bestFor.length && `<p class="mt-1 flex flex-wrap gap-2">${p.bestFor.map(x => `<span class="tag">${x}</span>`).join('')}</p>`)}<div class="mt-6">${buy(p)}</div></div></div>`;
   modal.showModal();
@@ -365,6 +371,7 @@ document.addEventListener('click', e => {
   else if (d.remove) { toggle(d.remove); drawer.querySelector('[data-close]').focus(); }
   else if (d.view) quickView(d.view);
   else if ('thumb' in d) {
+    modal.querySelectorAll('[data-thumb]').forEach(t => t.setAttribute('aria-pressed', t === el));
     const ph = modal.querySelector('.ph'); ph.querySelector('img')?.remove();
     ph.querySelector('i').insertAdjacentHTML('afterend', imgTag(byId(d.pid), +d.thumb));
   }
