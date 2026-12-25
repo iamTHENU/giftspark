@@ -1,0 +1,38 @@
+# GiftSpark Robots Directives
+# https://giftspark-beta.vercel.app/
+
+User-agent: *
+Allow: /
+
+# Block internal/non-public utility paths if any exist
+Disallow: /api/
+Disallow: /_next/
+Disallow: /admin/
+Disallow: /drafts/
+Disallow: /*?*sort=
+Disallow: /*?*filter=
+
+# Allow major search & AI/rich-preview crawlers explicitly
+User-agent: Googlebot
+Allow: /
+
+User-agent: Googlebot-Image
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: DuckDuckBot
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+# Crawl-delay for aggressive third-party bots
+User-agent: AhrefsBot
+Crawl-delay: 10
+
+User-agent: SemrushBot
+Crawl-delay: 10
+
+Sitemap: https://giftspark-beta.vercel.app/sitemap.xml
